@@ -100,23 +100,23 @@ After these come:
 
 ## 5. Analysis paragraphs
 
-**Lead-in**: what is reported where, how to read it, then "We have the following observations:" [most]. The [older] form is "We observe that:".
+**Lead-in**: give the comparison and any orientation needed to read the figure, then state the finding directly. "We find that ..." or a short bold finding can open the evidence paragraph. "We have the following observations:" remains an optional house form, not a required lead-in (E3 in `language_evidence.md`).
 - "Table~\ref{tab:main-table} reports the average accuracy and filtering time over all budgets, and Figure~\ref{fig:budget-breakdown} breaks both down per budget; per-benchmark results are in Appendix~\ref{apdx:experiments}. We have the following observations:"
 - Reading a curve: "..., where thick lines show a rolling mean over 3 evaluations and thin, light lines show the raw values." [some]
 
-**Finding format** [all]: a one-sentence bold claim, written as a full declarative sentence with the period inside the bold.
+**Finding format**: a plain declarative finding or one-sentence bold claim; if bold, put the period inside the bold. The format supports the claim → evidence → interpretation sequence; it does not add an empirical claim.
 - Main results: `\begin{itemize}[leftmargin=*]` with 2-3 `\item \textbf{<claim>.}` [most].
 - Mechanism/ablation: bold-claim paragraphs without bullets [some].
 - Typically ≤2 findings per RQ [some]. The main-results RQ may have 3 [some].
 
 **Body of a finding.** The core [all] is:
-1. the bold full-sentence claim;
+1. the direct full-sentence claim, optionally bold;
 2. the evidence: "As shown in Table~\ref{...}, at both model sizes and under every budget, X beats <Prior> on five of six benchmarks.";
 3. one interpretive sentence.
 
 Optional moves, in this order when used (all five together in [some]):
 - Strengthening: "Moreover, ..." / "Additionally, the margin widens with the larger backbone (\ie ...)." / "For example, ..."
-- Attribution [most]: "We attribute this gain to ..." / "This phenomenon is because ..."
+- Interpretation: "This suggests ..." / "A possible explanation is ..." when the mechanism is not established. "We attribute this gain to ..." is available only when the evidence supports that attribution.
 - Contrast [most]: "In contrast, the baselines vary widely from one benchmark to the next .... A likely reason is their fixed scoring rules, which do not adapt to ...."
 - Closer: "These results ..." [most] or "Such results underline the value of ...." [some]. Add "consistent with Theorem~\ref{}" when there is theory [some].
 

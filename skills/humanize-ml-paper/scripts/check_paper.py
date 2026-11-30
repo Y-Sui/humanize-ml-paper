@@ -31,7 +31,7 @@ Reports
      difference sentences, "is not our contribution", sentence-initial "Ideally,", "we argue", abstract and
      intro paragraphs ending on a reservation, the "% epithet: <phrase>" count in abstract / intro /
      Methodology opener / Conclusion, and strong result verbs while tables hold \\pend or '--' cells;
-  9. habits: warnings with line numbers for the 27 recurring draft habits of prose.md "Habits to
+  9. habits: warnings with line numbers for the recurring draft habits of prose.md "Habits to
      avoid" and the foreign connectives, each with a plain alternative (--habits-max N per habit);
   10. sentences (prose.md section 12): per chapter sentence length (mean, median, >35 / >45 words),
      parentheticals per sentence, two-main-clause sentences, 'Since' openers, This/These/Such openers and
@@ -622,7 +622,6 @@ CONNECTIVE_START = re.compile(
     r"We highlight|In this section|Meanwhile|Similarly|Notably|Clearly|Obviously|Otherwise|Beyond|Apart from)\b")
 MID_CONNECTIVE = re.compile(r"^\S+(?:\s+\S+)?\s+(?:further|also|thereby|then|therefore|thus)\b", re.I)
 ANAPHOR_START = re.compile(r"^(?:This|These|Such|That|Those|It|Its|They|Their|Both)\b")
-COHESION_TARGET = {"introduction": 55, "methodology": 45, "experiments": 35}   # min connective-led %
 _STOP = set("about above after again their there these those which while where whose would could should "
             "being other under between through during before within without every each from with that this "
             "into over such than then them they what when also only very more most much many some".split())
@@ -657,7 +656,6 @@ def cohesion_checks(main_path: str | None, paper_dir: str) -> None:
     tot_s = tot_c = tot_w = 0
     print("  " + "chapter".ljust(28) + "sent  conn-led  conn/100w  dbl-lock  anaph-led  ~isolated")
     for f in chapters:
-        ck = chapter_key(f)
         txt = strip_tex(read(f)).replace(" MATH ", " X ")
         sents = _sentences(txt)
         if len(sents) < 3:
@@ -680,24 +678,20 @@ def cohesion_checks(main_path: str | None, paper_dir: str) -> None:
         n = len(sents)
         tot_s += n; tot_c += c; tot_w += nw
         share = 100 * c / n
-        tgt = COHESION_TARGET.get(ck)
-        flag = f"  below {tgt}%" if tgt and share < tgt else ""
         print(f"  {os.path.basename(f)[:27]:28s}{n:4d}  {share:6.1f}%  {100 * c / max(1, nw):8.2f}  "
-              f"{100 * dl / max(1, c):7.1f}%  {100 * an / n:8.1f}%  {100 * iso / max(1, n - 1):8.1f}%{flag}")
+              f"{100 * dl / max(1, c):7.1f}%  {100 * an / n:8.1f}%  {100 * iso / max(1, n - 1):8.1f}%")
     if tot_s:
         share = 100 * tot_c / tot_s
         print(f"  {'main text':28s}{tot_s:4d}  {share:6.1f}%  {100 * tot_c / max(1, tot_w):8.2f}"
-              f"   targets: conn-led 45-55% (Intro >= 55, Method >= 45, Exp >= 35); ~2.2 per 100 words;"
-              f" dbl-lock ~25% of connective sentences; isolated <= 5% (Intro/Method <= 3%)")
+              f"   descriptive metrics only; review unclear referents and logical links, not a connective quota")
         print("  (~isolated = no connective, anaphor or shared content word with the previous sentence: a rough"
               " proxy; label C/A/L/S/N by hand for the real rate, prose.md section 4b)")
         print("  (this proxy on the source papers: conn-led about 40-52%, Intro 58-70%, Exp 32-42%;"
-              " ~isolated Intro 3-4%, Exp 13-24%: read the targets with that offset)")
+              " ~isolated Intro 3-4%, Exp 13-24%: historical comparison, not acceptance thresholds)")
     body = " ".join(uncomment(read(f)) for f in chapters)
     so = len(re.findall(r",\s+so\s+(?!that\b|as\b|far\b|on\b|forth\b|much\b|many\b|called\b|-called)[A-Za-z\\$]", body))
     rate = 1000 * so / max(1, tot_w)
-    print(f"  ', so' + clause: {so} ({rate:.1f} per 1k words; cap 1.0; absent from the source papers' main text)"
-          + ("  OVER CAP: split, open with 'Therefore,' / 'As a result,' or front 'Since ...,'" if rate > 1.0 else ""))
+    print(f"  ', so' + clause: {so} ({rate:.1f} per 1k words; review the causal inference; no frequency cap)")
     core = 0
     for f in live_files(main_path, paper_dir):
         core += len(re.findall(r"^\s*%\s*concept:\s*[^|\n]+\|\s*core\s*\|", read(f), flags=re.M))
@@ -707,11 +701,13 @@ def cohesion_checks(main_path: str | None, paper_dir: str) -> None:
 
 
 # ----------------------------------------------------------------------------- habits (warnings)
-# prose.md "Habits to avoid": 27 recurring patterns of machine-written drafts + foreign connectives;
+# prose.md "Habits to avoid": recurring patterns of machine-written drafts + foreign connectives;
 # (id, pattern, flags, plain alternative). Some patterns also catch legitimate uses: read the line first.
 HABITS = [
-    ("1 ', so' + clause", r",\s+so\s+(?!that\b|as\b|far\b|on\b|forth\b|much\b|many\b|called\b|-called)[A-Za-z\\$]", 0,
-     "split; 'Therefore,' / 'As a result,' / fronted 'Since ...,' / ', thereby V-ing'"),
+    ("language ordinary verbs", r"\b(?:leverag\w*|utiliz\w*|harness\w*|empower\w*|facilitat\w*)\b", re.I,
+     "prefer use / show / help when they preserve the meaning; retain established technical senses (language_evidence.md E1)"),
+    ("language decorative em dash", r"—|---", 0,
+     "review the interruption; use a colon, comma or period when clearer (language_evidence.md E6)"),
     ("2 'every'", r"\bevery\b", re.I, "'each' / 'for each' (the source papers' default)"),
     ("3 motion verb", r"\b(?:shrinks?|shrinking|grows|beats?|caps|stays|lies within|falls (?:from|to)|lowers|raises)\b", 0,
      "reduces / decreases / increases / remains / outperforms / is within"),
@@ -730,7 +726,6 @@ HABITS = [
      "requires / reduces / share the same / contains / improves / affects"),
     ("12 prediction wording", r"\bis (?:expected|predicted) to\b|\b(?:makes|gives|carries) no prediction", re.I,
      "should / may / is likely to / 'the analysis does not predict'; 'is expected to' only in bold predictions, <= 2 per section"),
-    ("13 mid-sentence 'therefore'", r"(?<=[a-z,])\s+therefore\b", 0, "sentence-initial 'Therefore,'"),
     ("14 sentence-initial 'Its'", r"(?:^|[.!?]\s+)Its\s", re.M, "name the referent (prose.md section 4b rule 7)"),
     ("15 stance predicate", r"\bis (?:standard|established)\b|\bstandard practice\b|\bwe claim\b|\bnot a (?:claimed )?contribution\b", re.I,
      "'is widely adopted' / '..., rather than a contribution of this paper'"),
@@ -741,15 +736,16 @@ HABITS = [
     ("18 scope limit", r"\bdoes not cover\b|\blies outside\b|\bcovers only\b", re.I, "beyond / 'is (still) limited to'"),
     ("19 question-style run-in", r"\\textbf\{(?:What|Why|How|When|Which|Where)\b[^}]{0,60}\.\}", 0, "noun-phrase heads: 'Impact of X.'"),
     ("20 'we write' notation", r"\b[Ww]e write\b", 0, "'..., where X denotes ...' / 'denoted as'"),
-    ("21 'X, not Y' tail", r",\s+not\s+(?:a|an|the|on|in|by|for|to)\b", 0, "'rather than'"),
+    ("21 'X, not Y' tail", r",\s+not\s+(?:a|an|the|on|in|by|for|to)\b", 0, "state the difference directly; retain the contrast only when it changes the interpretation"),
     ("22 'is called' rule", r"\b(?:is|are) called\b|\bcalls? a tie\b|\btie called\b", 0, "'is considered X if ...'"),
     ("23 mid-sentence ', however'", r",\s*however\b", 0, "sentence-initial 'However,'"),
     ("24 'the latter/former'", r"\b[Tt]he (?:latter|former)\b", 0, "repeat the noun"),
     ("25 'next to'", r"\bnext to\b", re.I, "'together with'"),
     ("26 'flag(ged)'", r"\bflag(?:s|ged|ging)?\b", re.I, "'mark(ed)'"),
     ("27 'into context'", r"\b(?:put|puts|placed?) [^.]{0,40}\binto context\b|\bin context\b", re.I, "'serves as a reference for'"),
+    ("28 'remediation'", r"(?<![/\{:\-_])\bremediat(?:e|es|ed|ing|ion)\b(?![/\}\-_])", re.I, "'mitigate / mitigation' / 'eliminate' / 'remove' / 'prevent'"),
     ("+ foreign connective", r"\bIdeally,|(?:^|[.!?]\s+)Nor\s|\blikewise\b|\bis not free\b|\bempirical question\b|\bAs a direct corollary\b", re.M,
-     "'Intuitively, effective X should' / 'It also does not' / 'Moreover,' / 'requires additional' / 'we test whether' / 'Based on Proposition~\\ref{}'"),
+     "name the actual relation with a concrete referent, condition or purpose; inspect the sense before replacing it"),
 ]
 
 
@@ -893,7 +889,9 @@ def intro_contrib_checks(main_path: str | None, paper_dir: str, cap: int) -> int
                 for m in CONTRIB_LIST.finditer(body):
                     show(rel, body, m.start(), "D1/IR14: contribution-list phrasing (no house final has one): end with the First/Second/Third evidence roadmap", shown)
                 for m in re.finditer(r"\bwe argue\b", body, re.I):
-                    show(rel, body, m.start(), "IR14: 'we argue' in the Introduction (reference-lineage form; house 0)", shown)
+                    rel_pos = body.count(chr(10), 0, m.start()) + 1
+                    ctx = body[max(0, m.start() - 30):m.start() + 50].replace("\n", " ").strip()
+                    print(f"  info: {rel}:{rel_pos}: 'we argue' in the Introduction (historical house 0; acceptable once for an E7 reframing thesis, review in context): ...{ctx}...")
     # everywhere (main text + appendix Related Works)
     for f in files:
         raw = read(f)

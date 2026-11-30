@@ -36,6 +36,8 @@ None of the six finals has a contribution list, yet each contribution is clear, 
 
 ## A.2 Verb tiers (by evidence strength)
 
+Prefer ordinary verbs within each evidence tier. "We find that ..." reports an observation; "we show ..." states a supported result; "suggests" marks an interpretation. A mechanism that is only proposed still uses design-level wording. State the comparator, setting and metric near the finding, and preserve that scope when revising. "We want to ..." can state a goal before a comparison but cannot substitute for its result (E1, E3, E6 in `language_evidence.md`).
+
 | Tier | Verbs / qualifiers | Evidence |
 |---|---|---|
 | Problem | may / can / risk / potentially / "may hinder … in practice" | H5 "two key limitations that may hinder the memory stability and efficiency of reasoning in practice"; H1 "potentially impede"; H6 "which may lead to suboptimal reasoning" |

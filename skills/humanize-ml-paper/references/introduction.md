@@ -6,6 +6,8 @@ How this file relates to the others: `prose.md` §3 gives the paragraph template
 
 ## 0. Write the chain before the prose
 
+At sentence level, establish the concrete setting and the unresolved decision before naming a framework. A central question can make that uncertainty explicit when the following task and experiments answer it. Explain a new capability by its observable input and output, then introduce notation. These moves are supported by E4–E5 in `language_evidence.md` and are integrated into this workflow; use the house outline below for the paper structure.
+
 Before drafting any Introduction sentence, write the argument as 8-10 one-line claims in a `%` block at the top of the intro file (H3 and H5 outline as comments). Draft only when every link can be written; a link you cannot write is a gap in the argument, and polishing the prose will not hide it.
 
 ```
@@ -31,6 +33,28 @@ Five checks on the chain (each is a rule in §6):
 3. Every noun phrase in line 6 appears first in line 3 (the planted detail).
 4. Line 7 and line 4 side by side show antonym pairs (all → each, fixed → dynamic, together → separate, update every step → decide whether to update).
 5. Every modifier and component in lines 7-9 (a "short", a "weighted", a "gate") is motivated by an earlier line or by the challenge sentence in line 8.
+
+**Alternative chain: Direct question-to-mechanism exposition (E7, `language_evidence.md`).**
+When the problem and baseline failure are best grasped immediately without multi-sentence background buildup, write this 8-line chain before drafting:
+
+```
+% CHAIN (E7 direct question-to-mechanism; one line per step)
+% 1  QUESTION: "How can we <core goal>?"
+% 2  STRAIGHTFORWARD APPROACH: "A straightforward approach is to <obvious baseline>."
+% 3  CONCRETE LIMITATION + CONSEQUENCE: why its signal/mechanism is too sparse, coarse, or brittle -> fails to generalize.
+% 4  REFRAMING: "Instead of relying only on <baseline signal>, we argue that <samples> should provide <richer signal>."
+% 5  WORKED MICRO-EXAMPLE: "For example, if <concrete teaser scenario>, the important lesson is not only '<coarse>', but also '<specific decision point>'."
+% 6  PROPOSAL + CONTRAST: "We therefore propose <Method>, which uses ... not only to ..., but also to ...." + one-sentence contrast with the baseline.
+% 7  CONCRETE WALKTHROUGH: "Concretely, ..." step-by-step loop + clean objective equation + simplest case + "Overall, ..." + why selectivity protects normal behavior.
+% 8  OBVIOUS ALTERNATIVE -> EVIDENCE ROADMAP: "An alternative variant ... is ..." (why it is less reliable, with diagnostic backing) -> First / Second / Third (\cf Section). No contribution list.
+```
+
+Five checks on the E7 chain:
+1. Line 1 and line 2 appear at the very start of P1 (no multi-sentence background wall before the straightforward approach).
+2. Line 5 uses a concrete scenario from the teaser figure and contrasts the coarse trajectory-level lesson with the specific decision-point lesson.
+3. Line 7 defines every symbol in plain words and shows the simplest special case before moving to implementation details in Section 3.
+4. Line 8 addresses the most natural alternative honestly and ties its limitation to an experiment or diagnostic in the paper (never unexecuted future speculation in the Introduction).
+5. The Introduction still closes on a First/Second/Third evidence roadmap (`\cf Section~\ref{}`) with no contribution bullet list.
 
 ## 1. The skeleton: 19 moves
 
@@ -130,7 +154,7 @@ Each rule has a check that can be done by reading or grepping; `scripts/check_pa
 
 1. **IR1 Root-cause sentence.** The last sentence of the prior-work paragraph names, in one neutral sentence, the design or assumption that all prior practice shares ("Whether A or B, these X share one design: ..."). *Check*: in each drawback bullet's mechanism clause, at least one noun phrase comes from this sentence.
 2. **IR2 Planting table.** Every drawback has a source phrase in the prior-work description (a formula term, a number, a pipeline verb). *Check*: write a "drawback → source phrase" table; a missing row means the detail must be added to the description.
-3. **IR3 Standard first.** Before the first "However" of the drawbacks, set the two axes with "Intuitively, effective X should be A (\ie ...) and B (\ie ...)"; the method epithet = these two words; they reappear verbatim at least 3 more times (epithet, component names or benefit sentence, closing sentence). *Check*: grep both words, their count and positions; declare the epithet with a `% epithet:` line so `check_paper.py` counts it.
+3. **IR3 Standard first.** In the classic house chain, set the two axes before the first "However" with "Intuitively, effective X should be A (\ie ...) and B (\ie ...)"; the method epithet = these two words and reappears verbatim at least 3 more times. In the E7 direct question-to-mechanism chain (§0), the contrast between the straightforward baseline's coarse signal and the proposed method's localized/dense signal carries the unifying thread; do not force an artificial two-word epithet or "Intuitively, effective X should be ..." sentence when plain language is clearer. *Check*: verify either the declared `% epithet:` (classic chain) or a consistent baseline-vs-method contrast across Abstract, Intro, Methodology opener, and Conclusion (E7 chain).
 4. **IR4 Drawback structure.** Mechanism + causal connective (thus / leading to / As a result) + consequence; an amplifying setting must carry a number, a figure or a citation; no evaluative nouns (waste, poor, blindly). *Check*: each bullet has a causal connective; each amplifier has evidence.
 5. **IR5 Only fixable drawbacks.** Each drawback maps to one numbered component in the key idea. A P1 difficulty the method cannot fix (e.g. the unreliability of short proxies, when the method is itself a short proxy) may appear only as the reason the default practice is expensive, and the intro must then state the comparison frame (e.g. equal compute) and the RQ that tests it. *Check*: number of drawbacks = number of (i)(ii) in the key idea; every P1 difficulty has a destination in P4 or P5.
 6. **IR6 Key idea = negation of the root cause.** The key-idea sentence reuses at least 2 content words of the root-cause sentence and flips them (together → separate; fixed before training → set after training). *Check*: put the two sentences side by side and mark the antonym pairs.
@@ -141,7 +165,7 @@ Each rule has a check that can be done by reading or grepping; `scripts/check_pa
 11. **IR11 Figure placement.** Each figure reference sits at the step where the figure is evidence (the cost figure at drawback 1's consequence, the framework figure at the key idea); the caption's first sentence states that step's claim. *Check*: list the role of each sentence that cites a figure.
 12. **IR12 Related Works closers.** Each paragraph ends with "While effective, such X ..." in the words of the intro's drawback labels, or with "However, ... remains largely underexplored" (scope narrowed to your contribution); only the last paragraph writes "To address these gaps, we propose ...", recovering every gap with the epithet and the two component names. Never "Our work differs from them", "is not our contribution" (as the closer), "first". *Check*: read each paragraph's last sentence; `check_paper.py` greps the three phrases.
 13. **IR13 Length conservation.** When rewriting the intro, the word count by the same counter (citations removed, each formula = 1 word) must not exceed the old draft; compile and check the page end. *Check*: the counter + a build.
-14. **IR14 Banned forms.** No sentence-initial "Ideally,", no "we argue", no contribution list, no "Surprisingly,"; the closing sentence lands on the benefit on the two axes, not on the evaluation design. *Check*: grep (`check_paper.py` flags "Ideally,", "we argue" and contribution-list phrasing).
+14. **IR14 Banned forms.** No sentence-initial "Ideally,", no contribution list, no "Surprisingly,"; the closing sentence lands on the benefit or main finding, not on the evaluation design. "We argue" was absent from the six original house finals, so review it in context; under the E7 direct question-to-mechanism flow, it is acceptable once when stating the central reframing thesis ("Instead of relying only on ..., we argue that ..."). *Check*: grep (`check_paper.py` flags "Ideally," and contribution-list phrasing, and notes "we argue" for context review).
 15. **IR15 Claim strength.** Each number in a benefit sentence is attributed to the design that produces it (e.g. a 10× saving that comes from a shorter run, not from the shared component); theoretical conclusions state their premise (small-step gradient descent, first order). *Check*: next to each numeric claim, point to the design or proposition it comes from.
 
 ## 7. Worked case: diagnosing a method draft

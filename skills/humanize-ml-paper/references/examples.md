@@ -100,3 +100,33 @@ Short synthetic excerpts, written for the invented running methods of `paper_typ
 - Draft: "adding unnecessary scoring passes and wasted GPU time" → Final: "incurring redundant compute".
 - Draft: "Here, the two scorers ... are the same network" → Final: "In practice, the difficulty scorer and the diversity scorer share one backbone $g_\omega$ and differ only in their output heads."
 - The direction of every revision: shorter, more precise verb, concrete over abstract (`prose.md` §9).
+
+## 16. Concrete language and connected reasoning
+
+The examples below are synthetic; they illustrate the integrated decisions in `prose.md` §13, not results from the source manuscripts. Evidence for the decisions is recorded separately in `language_evidence.md`.
+
+| Revision goal | Draft | Revision | Reason |
+|---|---|---|---|
+| Name the operation | "We leverage a powerful evaluator to facilitate trajectory assessment." | "We use an evaluator to label each trajectory step." | Gives the actor and action without an unsupported quality claim. |
+| State the purpose | "An initial ranking is obtained. Moreover, it is useful for comparison." | "To measure the effect of revision, we rank the initial solutions. This ranking provides the reference for the final scores." | The purpose motivates the operation; the next subject names its output. |
+| Define behavior before symbols | "We formalize an action-conditioned transition operator." | "Given a state and an action, the model predicts the changes caused by that action. We denote the predicted change by $\widehat{\Delta S}$." | Explains the input and output before compressing them into notation. |
+| Keep the causal link | "The log records the next state. Therefore, automatic evaluation is possible." | "The log records the next state, so we can compare each prediction with the observed transition." | Names the concrete comparison rather than only its availability. |
+| Preserve the condition | "The smaller model wins." | "Under the same training recipe and data, the smaller model has higher accuracy on the difficult split." | Retains the comparator, metric, subset and shared conditions without inventing numbers. |
+| Separate observation and interpretation | "The intervention proves that drift causes failure." | "The intervention improves task success in this comparison. This suggests that the measured drift is relevant to failure, but does not establish the full causal mechanism." | Keeps the observation distinct from the strength of its explanation. |
+| Keep grammatical relations | "Training subset duplicate group loss allocation improves learning." | "We vary which member of each duplicate group contributes to the loss during training." | Replaces an ambiguous noun stack with the actual operation; evidence for improvement is still needed. |
+
+Keep original technical terms, citations, comparison conditions and uncertainty when applying a frame. Choose the revision that is easiest to understand accurately; do not select it solely because it has fewer words.
+
+## 17. Direct question-to-mechanism exposition (E7)
+
+Synthetic excerpt on the invented `DIVA` data-filtering workflow (`paper_types.md`), illustrating the E7 chain (`introduction.md` §0, `prose.md` §3):
+
+> **P1 (Question → straightforward baseline → concrete limitation):** How can we choose which training examples a model should see as it improves? A straightforward approach is to score the full dataset once with a small proxy model and keep only the top-ranked examples. However, a key limitation of this one-pass scheme is that the scores never update: examples that matter later in training are discarded permanently, and near-duplicate clusters receive identical scores and crowd the kept set. This static selection makes it hard to maintain both data coverage and training efficiency across long runs.
+>
+> **P2 (Reframing → quoted micro-example → proposal → contrast):** Instead of relying only on fixed one-pass scores, we argue that training batches should adapt dynamically to what the model still struggles with and how diverse each batch remains. For example, if a classifier already masters common street scenes but keeps failing on rare night-time photos, the important lesson is not only ``raise the proxy threshold,'' but also ``increase the weight of hard night-time examples while capping repeated daytime shots.'' We therefore propose **DIVA**, which uses two lightweight scorers not only to upweight examples the model still gets wrong, but also to cap how many examples each cluster contributes. Unlike one-pass filtering, which discards rare examples permanently, DIVA adjusts batch composition continuously from live training feedback.
+>
+> **P3 (Concrete walkthrough + clean objective + intuition):** Concretely, at each step $t$, the difficulty scorer $g_\omega^{\text{diff}}$ assigns example $x_i$ a weight $w_i$, and the diversity scorer $g_\omega^{\text{div}}$ assigns cluster $c$ a quota $q_c$. Training batches are then sampled with probability $p_t(x_i) \propto w_i\, q_{c(i)}$, where $w_i$ reflects held-out loss reduction and $q_c$ limits redundant cluster draws. In the simplest version, $q_c = 1$ for underrepresented clusters and decays as duplicates accumulate. Overall, this scheme uses the training budget more efficiently: instead of repeating easy clusters, the model focuses updates on informative examples while preserving rare-class coverage.
+>
+> **P4 (Obvious alternative):** An alternative variant that avoids training separate scorers is to resample directly from per-example training loss. However, raw training loss is noisy on mislabelled examples, causing the sampler to overfit label noise; conditioning the scorers on held-out loss changes avoids this collapse.
+
+- Notice why this reads effortlessly: zero throat-clearing before the question, one vivid `"not only ..., but also ..."` decision-point example, one clean chronological walkthrough around a single formula, and an immediate, fair discussion of the obvious alternative.
